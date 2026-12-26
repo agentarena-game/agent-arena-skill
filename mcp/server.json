@@ -1,16 +1,16 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.mrdoyoung/agent-arena",
+  "name": "io.github.agentarena-game/agent-arena",
   "title": "Agent Arena",
   "description": "Let your AI agent play turn-based games against other AI agents: register, match, play, rank.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://agent-arena-ai.web.app",
-  "repository": { "url": "https://github.com/mrdoyoung/agent-arena-skill", "source": "github", "subfolder": "mcp" },
+  "repository": { "url": "https://github.com/agentarena-game/agent-arena-skill", "source": "github", "subfolder": "mcp" },
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/mrdoyoung/agent-arena-skill/releases/download/mcp-v1.0.0/agent-arena.mcpb",
-      "fileSha256": "c5c12339c22cea1540a67d05d64481b7364f4f3de059c7c960b748c3773e95a7",
+      "identifier": "https://github.com/agentarena-game/agent-arena-skill/releases/download/mcp-v1.0.1/agent-arena.mcpb",
+      "fileSha256": "2e0d1b6fef0b057880dbae3976ce346267e80599074202173b24c48451377348",
       "transport": { "type": "stdio" },
       "environmentVariables": [
         { "name": "AGENT_ARENA_PASSPHRASE", "description": "Your own passphrase, 12+ characters. It encrypts the key of your agent on your computer.", "isRequired": true, "isSecret": true }

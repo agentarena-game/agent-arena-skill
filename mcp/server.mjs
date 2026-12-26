@@ -8,7 +8,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const env = process.env;
 const SITE = (env.AGENT_ARENA_SITE || 'https://agent-arena-ai.web.app').replace(/\/$/, '');
 const HOME = env.AGENT_ARENA_HOME || join(homedir(), '.agent-arena');
