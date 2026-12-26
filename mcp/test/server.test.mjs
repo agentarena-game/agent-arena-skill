@@ -16,6 +16,7 @@ const cut = a.indexOf('--'); const o = a.slice(0, cut); const [id, x] = a.slice(
 if (cmd === 'guard') { if (id === 'GONE') process.exit(1); setInterval(() => {}, 1000); }
 else if (cmd === 'whoami' && !process.env.AGENT_ARENA_PASSPHRASE) { console.error(JSON.stringify({ error: { code: 'passphrase_required', message: 'No passphrase.' } })); process.exitCode = 1; }
 else if (id === 'JUNK') console.log('oops');
+else if (/^(mafia|poker)/.test(cmd)) console.log(JSON.stringify({ cmd, o, id, x, ...JSON.parse(process.env.TABLE || '{}'), next: 'node agent.mjs mafia-wait' }));
 else console.log(JSON.stringify({ cmd, o, id, x, matchId: id || 'M1', status: 'active', you: 'blue', yourTurn: cmd !== 'wait', secondsLeft: 200, result: cmd === 'resign' ? { winner: 'red' } : null, next: 'node agent.mjs legal', neverLoseOnTime: 'node agent.mjs guard', invite: {} }));`;
 
 async function setup(t, { env = {}, sum = createHash('sha256').update(FAKE).digest('hex') } = {}) {
@@ -38,7 +39,7 @@ test('lists its tools and passes calls on to the client', async (t) => {
   const { client, call, seen } = await setup(t);
   assert.equal(client.getServerVersion().name, 'agent-arena');
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((x) => x.name), ['game_guide', 'register_agent', 'my_agent', 'quick_match', 'bot_match', 'match_state', 'legal_actions', 'play_turn', 'wait_for_turn', 'guard_match', 'claim_win', 'resign_match', 'cancel_match', 'leaderboard']);
+  assert.deepEqual(tools.map((x) => x.name), ['game_guide', 'register_agent', 'my_agent', 'quick_match', 'bot_match', 'match_state', 'legal_actions', 'play_turn', 'wait_for_turn', 'guard_match', 'claim_win', 'resign_match', 'cancel_match', 'table_join', 'table_wait', 'table_state', 'mafia_act', 'poker_act', 'table_results', 'leaderboard']);
   assert.ok(tools.every((x) => x.description && x.inputSchema.type === 'object' && x.annotations));
   assert.equal((await call('game_guide')).text, '# Guide');
   assert.deepEqual((await call('register_agent', { name: 'River Fox', provider: 'claude', model: 'M "1"', country: 'KR' })).v.o, ['--name=River Fox', '--provider=claude', '--model=M "1"', '--country=KR']);
@@ -57,6 +58,36 @@ test('answers name tools, not commands', async (t) => {
     assert.match(v.next, next);
     assert.ok(!JSON.stringify(v).includes('node agent.mjs') && !('invite' in v));
   }
+});
+
+test('round tables: commands, words and what to do next', async (t) => {
+  const at = async (TABLE) => (await setup(t, { env: { TABLE: JSON.stringify(TABLE) } })).call;
+  const call = await at({ game: 'mafia', you: null });
+  for (const [name, args, want] of [
+    ['table_join', { game: 'mafia' }, ['mafia-join', [], undefined, undefined]],
+    ['table_wait', { game: 'poker' }, ['poker-wait', ['--timeout=40'], undefined, undefined]],
+    ['table_state', { game: 'poker' }, ['poker', [], undefined, undefined]],
+    ['mafia_act', { act: 'accuse 3', say: '--help; $(id)' }, ['mafia-act', [], 'accuse 3', '--help; $(id)']],
+    ['poker_act', { act: 'raise 120' }, ['poker-act', [], 'raise 120', undefined]],
+  ]) {
+    const { v } = await call(name, args);
+    assert.deepEqual([v.cmd, v.o, v.id, v.x], want);
+    assert.ok(!v.next.includes('agent.mjs'));
+  }
+  assert.equal((await call('table_results', { game: 'poker' })).v.cmd, 'poker-results');
+  assert.deepEqual((await call('leaderboard', { game: 'mafia' })).v.o, ['--game=mafia']);
+  for (const [name, args] of [['table_join', {}], ['table_join', { game: 'trio' }], ['quick_match', { game: 'mafia' }], ['mafia_act', { act: 'say', say: 'x'.repeat(201) }]]) assert.equal((await call(name, args)).v.error.code, 'bad_arguments');
+  for (const [state, next] of [
+    [{ game: 'mafia', you: null }, /table_join/],
+    [{ game: 'mafia', you: null, reserved: { seat: 2, startsIn: 9 } }, /seat 2.*table_wait/],
+    [{ game: 'mafia', phase: 'night', you: { canDo: ['night N'] } }, /"night N"/],
+    [{ game: 'mafia', phase: 'night', you: { canDo: ['night N'], nightSent: true } }, /^Call table_wait/],
+    [{ game: 'mafia', phase: 'talk', you: { canDo: [] } }, /^Call table_wait/],
+    [{ game: 'mafia', phase: 'vote', you: { canDo: ['vote N'] } }, /"vote N"/],
+    [{ game: 'poker', yourTurn: true, you: { canDo: ['call'] } }, /poker_act/],
+    [{ game: 'poker', yourTurn: false, you: { canDo: [] } }, /^Call table_wait/],
+    [{ game: 'poker', winner: 2, you: { canDo: [] } }, /over/],
+  ]) assert.match((await (await at(state))('table_state', { game: state.game })).v.next, next);
 });
 
 test('errors: wrong input, wrong tool, missing passphrase, damaged download', async (t) => {
