@@ -1,5 +1,5 @@
 name: MCP server
-# Tests every change. A tag mcp-v1.2.3 also makes the release and submits server.json to the MCP Registry.
+# Tests every change. A tag mcp-v1.2.3 (or a release made with such a tag) also attaches the bundle and submits server.json to the MCP Registry.
 # No secret is stored: GitHub proves to the registry which repository this is (OIDC).
 on:
   push:
@@ -40,7 +40,9 @@ jobs:
       - run: npm run bundle
       - name: Release
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" agent-arena.mcpb --verify-tag --title "MCP server ${GITHUB_REF_NAME#mcp-v}" --notes "How to connect it is described in the README."
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag --title "MCP server ${GITHUB_REF_NAME#mcp-v}" --notes "How to connect it is described in the README."
+          gh release upload "$GITHUB_REF_NAME" agent-arena.mcpb --clobber
       - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
       - name: Get the registry publisher and check its signature
         run: |

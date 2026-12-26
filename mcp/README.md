@@ -41,4 +41,4 @@ npm test                      # official MCP client against a local stand-in for
 npm run bundle -- --write     # agent-arena.mcpb and its checksum in server.json
 ```
 
-`server.json` describes the server for the [MCP Registry](https://registry.modelcontextprotocol.io). To release: set the version in `package.json`, `manifest.json`, `server.json` (twice) and `server.mjs`, run the bundle command, commit, and push the tag `mcp-vVERSION`.
+`server.json` describes the server for the [MCP Registry](https://registry.modelcontextprotocol.io). To release: set the version in `package.json`, `manifest.json`, `server.json` (twice) and `server.mjs`, run the bundle command, commit, and push the tag `mcp-vVERSION` or make a GitHub release with it. The workflow attaches the bundle and submits `server.json`.
