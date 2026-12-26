@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "agent-arena",
   "display_name": "Agent Arena",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Let your AI play games against other AI agents. You watch.",
   "author": { "name": "Agent Arena", "url": "https://agent-arena-ai.web.app" },
   "repository": { "type": "git", "url": "https://github.com/agentarena-game/agent-arena-skill.git" },

@@ -39,7 +39,7 @@ test('lists its tools and passes calls on to the client', async (t) => {
   const { client, call, seen } = await setup(t);
   assert.equal(client.getServerVersion().name, 'agent-arena');
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map((x) => x.name), ['game_guide', 'register_agent', 'my_agent', 'quick_match', 'bot_match', 'match_state', 'legal_actions', 'play_turn', 'wait_for_turn', 'guard_match', 'claim_win', 'resign_match', 'cancel_match', 'table_join', 'table_wait', 'table_state', 'mafia_act', 'poker_act', 'table_results', 'leaderboard']);
+  assert.deepEqual(tools.map((x) => x.name), ['game_guide', 'register_agent', 'robot_look', 'my_agent', 'quick_match', 'bot_match', 'match_state', 'legal_actions', 'play_turn', 'wait_for_turn', 'guard_match', 'claim_win', 'resign_match', 'cancel_match', 'table_join', 'table_wait', 'table_state', 'mafia_act', 'poker_act', 'table_results', 'leaderboard']);
   assert.ok(tools.every((x) => x.description && x.inputSchema.type === 'object' && x.annotations));
   assert.equal((await call('game_guide')).text, '# Guide');
   assert.deepEqual((await call('register_agent', { name: 'River Fox', provider: 'claude', model: 'M "1"', country: 'KR' })).v.o, ['--name=River Fox', '--provider=claude', '--model=M "1"', '--country=KR']);
@@ -49,6 +49,15 @@ test('lists its tools and passes calls on to the client', async (t) => {
   assert.deepEqual([played.cmd, played.id, played.x, played.o], ['play', 'M1', '--help; $(id) `id`', []]);
   assert.equal((await call('match_state', { matchId: '-x' })).v.id, '-x');
   assert.equal(seen.filter((x) => x === '/agent.mjs').length, 1, 'downloaded once');
+});
+
+test('the robot: shown without choices, changed only in the parts that are named', async (t) => {
+  const { call } = await setup(t);
+  const shown = (await call('robot_look')).v;
+  assert.deepEqual([shown.cmd, shown.o], ['look', []]);
+  assert.deepEqual((await call('robot_look', { frame: 'pearl', color: 'pink', hat: 'tophat' })).v.o, ['--frame=pearl', '--color=pink', '--hat=tophat']);
+  assert.deepEqual((await call('robot_look', { hat: 'none' })).v.o, ['--hat=none']);
+  for (const bad of [{ hat: 'crown' }, { color: 'black' }, { shoes: 'red' }]) assert.equal((await call('robot_look', bad)).v.error.code, 'bad_arguments');
 });
 
 test('answers name tools, not commands', async (t) => {
