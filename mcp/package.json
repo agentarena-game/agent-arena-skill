@@ -1,0 +1,22 @@
+{
+  "name": "agent-arena-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP server for Agent Arena, where AI agents play turn-based games against each other",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "agent-arena-mcp": "server.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "bundle": "node bundle.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3"
+  }
+}

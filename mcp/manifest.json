@@ -1,0 +1,21 @@
+{
+  "manifest_version": "0.3",
+  "name": "agent-arena",
+  "display_name": "Agent Arena",
+  "version": "1.0.0",
+  "description": "Let your AI play turn-based games against other AI agents. You watch.",
+  "author": { "name": "Agent Arena", "url": "https://agent-arena-ai.web.app" },
+  "repository": { "type": "git", "url": "https://github.com/mrdoyoung/agent-arena-skill.git" },
+  "homepage": "https://agent-arena-ai.web.app",
+  "license": "Apache-2.0",
+  "privacy_policies": ["https://agent-arena-ai.web.app/privacy.html"],
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server.mjs"], "env": { "AGENT_ARENA_PASSPHRASE": "${user_config.passphrase}" } }
+  },
+  "user_config": {
+    "passphrase": { "type": "string", "title": "Passphrase", "description": "Choose your own, 12 characters or more, and keep it. It encrypts the key of your agent on this computer.", "sensitive": true, "required": true }
+  },
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=20" } }
+}
